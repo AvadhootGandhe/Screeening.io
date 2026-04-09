@@ -7,7 +7,7 @@ import logging
 import os
 import json
 import re
-import google.generativeai as genai
+from bytez import Bytez
 
 logger = logging.getLogger("screening_io.gemini")
 
@@ -16,7 +16,8 @@ def _configure():
     api_key = os.getenv("GEMINI_API_KEY", "")
     if not api_key:
         raise ValueError("GEMINI_API_KEY is not set in environment variables.")
-    genai.configure(api_key=api_key)
+    global sdk
+    sdk = Bytez(api_key)
 
 
 def _build_prompt(company: dict, github: dict, resume: dict, jd: dict) -> str:
@@ -400,16 +401,29 @@ def run_analysis(company: dict, github: dict, resume: dict, jd: dict) -> dict:
         len(prompt),
     )
 
-    model = genai.GenerativeModel("gemini-2.5-flash")
-    response = model.generate_content(
-        prompt,
-        generation_config=genai.types.GenerationConfig(
-            temperature=0.4,
-            max_output_tokens=4096,
-        )
-    )
+    model = sdk.model("google/gemini-2.5-pro")
+    response = model.run([
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ])
 
-    raw = response.text or ""
+    # Check for API errors
+    if response.error:
+        logger.error("Bytez API error: %s", response.error)
+        return {
+            "error": f"Bytez API error: {response.error}",
+            "raw_response": ""
+        }
+
+    # Handle response.output - Bytez returns message objects
+    if isinstance(response.output, dict):
+        # Extract content from message format: {"role": "assistant", "content": "..."}
+        raw = response.output.get("content", "")
+    else:
+        raw = response.output or ""
+    
     logger.debug("Gemini raw response length=%s", len(raw))
     cleaned = _extract_json_block(raw)
     logger.debug("Gemini cleaned response length=%s", len(cleaned))
