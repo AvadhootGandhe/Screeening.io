@@ -1,900 +1,860 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Screening.IO — AI Career Fit Analyzer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #080c10;
-      --surface: #0e1318;
-      --surface2: #141a22;
-      --border: #1e2a36;
-      --accent: #00e5ff;
-      --accent2: #7b61ff;
-      --accent3: #ff6b6b;
-      --green: #00e5a0;
-      --yellow: #ffd166;
-      --text: #e8f0f8;
-      --muted: #5a7080;
-      --font-head: 'Syne', sans-serif;
-      --font-mono: 'DM Mono', monospace;
-      --font-body: 'DM Sans', sans-serif;
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Screening.IO — AI Resume Intelligence</title>
+<meta name="description" content="AI-powered resume screening against job descriptions. Get instant fit scores, skill gap analysis, and personalized improvement tips powered by Gemini AI."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-dim": "#121317",
+          "on-background": "#e3e2e8",
+          "primary-fixed": "#e1e0ff",
+          "primary-fixed-dim": "#c0c1ff",
+          "on-tertiary-container": "#452000",
+          "on-surface": "#e3e2e8",
+          "surface-tint": "#c0c1ff",
+          "on-surface-variant": "#c7c4d7",
+          "on-tertiary": "#4f2500",
+          "primary-container": "#8083ff",
+          "secondary": "#c0c1ff",
+          "tertiary-fixed-dim": "#ffb783",
+          "on-tertiary-fixed": "#301400",
+          "on-secondary-fixed": "#13144a",
+          "surface-container-lowest": "#0d0e12",
+          "on-error-container": "#ffdad6",
+          "error-container": "#93000a",
+          "on-error": "#690005",
+          "outline": "#908fa0",
+          "surface-container": "#1f1f24",
+          "on-primary-fixed": "#07006c",
+          "outline-variant": "#464554",
+          "secondary-fixed-dim": "#c0c1ff",
+          "on-primary-fixed-variant": "#2f2ebe",
+          "surface-bright": "#38393e",
+          "error": "#ffb4ab",
+          "tertiary-container": "#d97721",
+          "on-secondary-fixed-variant": "#404178",
+          "secondary-container": "#42447b",
+          "on-secondary": "#292a60",
+          "inverse-on-surface": "#2f3035",
+          "surface-container-low": "#1a1b20",
+          "surface": "#121317",
+          "inverse-surface": "#e3e2e8",
+          "inverse-primary": "#494bd6",
+          "background": "#121317",
+          "tertiary-fixed": "#ffdcc5",
+          "on-tertiary-fixed-variant": "#703700",
+          "surface-variant": "#343439",
+          "on-primary-container": "#0d0096",
+          "surface-container-high": "#292a2e",
+          "surface-container-highest": "#343439",
+          "primary": "#c0c1ff",
+          "tertiary": "#ffb783",
+          "secondary-fixed": "#e1e0ff",
+          "on-secondary-container": "#b2b3f2",
+          "on-primary": "#1000a9"
+        },
+        borderRadius: {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "2xl": "0.75rem",
+          "full": "9999px"
+        },
+        fontFamily: {
+          "headline": ["Inter"],
+          "body": ["Inter"],
+          "label": ["Inter"]
+        }
+      }
     }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ─── Animated background ─── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 60% 40% at 10% 20%, rgba(0,229,255,0.04) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(123,97,255,0.05) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-
-    /* ─── Header ─── */
-    header {
-      padding: 48px 0 32px;
-      text-align: center;
-    }
-
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      padding: 6px 16px 6px 8px;
-      margin-bottom: 28px;
-    }
-
-    .logo-dot {
-      width: 28px; height: 28px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px;
-    }
-
-    .logo-text {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      font-family: var(--font-head);
-      font-size: clamp(36px, 6vw, 64px);
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ffffff 0%, var(--accent) 60%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 16px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 16px;
-      max-width: 480px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-
-    /* ─── Pipeline steps indicator ─── */
-    .pipeline {
-      display: flex;
-      justify-content: center;
-      gap: 0;
-      margin: 40px 0;
-      padding: 0 16px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pipe-step {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-    }
-
-    .pipe-step .dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-
-    .pipe-step.active .dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-    .pipe-step.active { color: var(--text); border-color: rgba(0,229,255,0.3); }
-
-    /* ─── Form Card ─── */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 40px;
-      margin-bottom: 32px;
-    }
-
-    .card-title {
-      font-family: var(--font-head);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 28px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .card-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-
-    .form-group { display: flex; flex-direction: column; gap: 8px; }
-    .form-group.full { grid-column: 1 / -1; }
-
-    label {
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-family: var(--font-mono);
-    }
-
-    input[type="url"], input[type="text"] {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      width: 100%;
-    }
-
-    input:focus {
-      border-color: rgba(0,229,255,0.5);
-      box-shadow: 0 0 0 3px rgba(0,229,255,0.07);
-    }
-
-    /* ─── Upload zones ─── */
-    .upload-zone {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 28px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.25s;
-      position: relative;
-      background: var(--surface2);
-    }
-
-    .upload-zone:hover {
-      border-color: var(--accent);
-      background: rgba(0,229,255,0.03);
-    }
-
-    .upload-zone.has-file {
-      border-color: var(--green);
-      background: rgba(0,229,160,0.04);
-    }
-
-    .upload-zone input[type="file"] {
-      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-    }
-
-    .upload-icon { font-size: 24px; margin-bottom: 8px; }
-
-    .upload-label {
-      font-size: 13px;
-      color: var(--muted);
-      font-family: var(--font-mono);
-    }
-
-    .upload-label strong { color: var(--accent); font-weight: 500; }
-
-    .file-name {
-      font-size: 11px;
-      color: var(--green);
-      margin-top: 6px;
-      font-family: var(--font-mono);
-    }
-
-    /* ─── Submit button ─── */
-    .btn-analyze {
-      width: 100%;
-      padding: 18px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-      border: none;
-      border-radius: 14px;
-      color: #000;
-      font-family: var(--font-head);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: all 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-analyze:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(0,229,255,0.25); }
-    .btn-analyze:active { transform: translateY(0); }
-    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    /* ─── Loading ─── */
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 60px 40px;
-    }
-
-    .loading.visible { display: block; }
-
-    .spinner {
-      width: 48px; height: 48px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      margin: 0 auto 24px;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .loading-steps { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 0 auto; }
-
-    .loading-step {
-      display: flex; align-items: center; gap: 12px;
-      font-family: var(--font-mono); font-size: 12px; color: var(--muted);
-      padding: 10px 16px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      transition: all 0.3s;
-    }
-
-    .loading-step.active {
-      color: var(--accent); border-color: rgba(0,229,255,0.3);
-    }
-
-    .step-icon { width: 16px; text-align: center; }
-
-    /* ─── Results ─── */
-    #results { display: none; }
-    #results.visible { display: block; }
-
-    .results-header {
-      text-align: center;
-      padding: 20px 0 40px;
-    }
-
-    .fit-score-ring {
-      width: 140px; height: 140px;
-      margin: 0 auto 20px;
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    .fit-score-ring svg { position: absolute; inset: 0; }
-
-    .fit-score-ring .score-num {
-      font-family: var(--font-head);
-      font-size: 40px;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .fit-summary {
-      color: var(--muted);
-      font-size: 15px;
-      max-width: 560px;
-      margin: 12px auto 0;
-      line-height: 1.65;
-    }
-
-    /* ─── Result Sections ─── */
-    .result-section {
-      margin-bottom: 24px;
-    }
-
-    .result-section-header {
-      display: flex; align-items: center; gap: 12px;
-      margin-bottom: 16px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .result-section-header h2 {
-      font-family: var(--font-head);
-      font-size: 18px;
-      font-weight: 700;
-      flex: 1;
-    }
-
-    .section-icon {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .icon-projects { background: rgba(0,229,255,0.1); }
-    .icon-skills { background: rgba(123,97,255,0.1); }
-    .icon-certs { background: rgba(0,229,160,0.1); }
-    .icon-resume { background: rgba(255,107,107,0.1); }
-
-    .chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
-    .section-collapsed .chevron { transform: rotate(-90deg); }
-    .section-content { overflow: hidden; }
-    .section-collapsed .section-content { display: none; }
-
-    /* ─── Project Cards ─── */
-    .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 620px) { .project-grid { grid-template-columns: 1fr; } }
-
-    .project-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-    }
-
-    .project-card.strong::before { background: linear-gradient(90deg, var(--green), transparent); }
-    .project-card.weak::before { background: linear-gradient(90deg, var(--accent3), transparent); }
-    .project-card.suggested::before { background: linear-gradient(90deg, var(--accent2), transparent); }
-
-    .project-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 4px;
-      margin-bottom: 8px;
-      display: inline-block;
-    }
-
-    .tag-strong { background: rgba(0,229,160,0.12); color: var(--green); }
-    .tag-weak { background: rgba(255,107,107,0.12); color: var(--accent3); }
-    .tag-suggested { background: rgba(123,97,255,0.12); color: var(--accent2); }
-
-    .project-name {
-      font-family: var(--font-head);
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .project-reason { font-size: 13px; color: var(--muted); line-height: 1.55; }
-
-    .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .tech-tag {
-      font-family: var(--font-mono); font-size: 10px;
-      padding: 3px 8px;
-      background: rgba(0,229,255,0.07);
-      border: 1px solid rgba(0,229,255,0.15);
-      border-radius: 4px; color: var(--accent);
-    }
-
-    /* ─── Skills ─── */
-    .skill-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .skill-row {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex; align-items: flex-start; gap: 12px;
-    }
-
-    .skill-importance {
-      font-family: var(--font-mono); font-size: 10px;
-      padding: 3px 8px; border-radius: 4px;
-      white-space: nowrap; flex-shrink: 0; margin-top: 2px;
-    }
-
-    .imp-critical { background: rgba(255,107,107,0.12); color: var(--accent3); }
-    .imp-important { background: rgba(255,209,102,0.12); color: var(--yellow); }
-    .imp-nice { background: rgba(123,97,255,0.12); color: var(--accent2); }
-
-    .skill-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-    .skill-how { font-size: 12px; color: var(--muted); font-style: italic; }
-
-    .matched-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .matched-skill {
-      font-family: var(--font-mono); font-size: 11px;
-      padding: 5px 12px;
-      background: rgba(0,229,160,0.08);
-      border: 1px solid rgba(0,229,160,0.2);
-      border-radius: 6px; color: var(--green);
-    }
-
-    /* ─── Certs ─── */
-    .cert-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .cert-card {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex; align-items: flex-start; gap: 14px;
-    }
-
-    .cert-priority {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0; margin-top: 5px;
-    }
-
-    .pri-high { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); }
-    .pri-medium { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
-    .pri-low { background: var(--muted); }
-
-    .cert-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
-    .cert-provider { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); margin-bottom: 6px; }
-    .cert-reason { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    /* ─── Resume tips ─── */
-    .tips-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .tip-item {
-      display: flex; align-items: flex-start; gap: 12px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-
-    .tip-num {
-      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
-      flex-shrink: 0; margin-top: 2px; font-weight: 500;
-    }
-
-    .tip-text { font-size: 14px; line-height: 1.55; color: var(--muted); }
-
-    /* ─── Error ─── */
-    .error-box {
-      background: rgba(255,107,107,0.07);
-      border: 1px solid rgba(255,107,107,0.2);
-      border-radius: 12px;
-      padding: 20px;
-      color: var(--accent3);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      display: none;
-    }
-
-    .error-box.visible { display: block; }
-
-    /* ─── Footer ─── */
-    footer {
-      text-align: center;
-      padding: 40px 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-family: var(--font-mono);
-    }
-
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border), transparent);
-      margin: 16px 0;
-    }
-  </style>
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .glass-panel { background: rgba(52, 52, 57, 0.7); backdrop-filter: blur(24px); border-top: 1px solid rgba(70, 69, 84, 0.2); }
+  .glass-card { background: rgba(31, 31, 36, 0.7); backdrop-filter: blur(24px); border: 1px solid rgba(70, 69, 84, 0.15); }
+  .indigo-gradient { background: linear-gradient(135deg, #c0c1ff 0%, #8083ff 100%); }
+  .indigo-gradient-text { background: linear-gradient(135deg, #c0c1ff 0%, #8083ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .pipeline-line { background: repeating-linear-gradient(90deg, #464554, #464554 4px, transparent 4px, transparent 8px); }
+  .pulse-glow { box-shadow: 0 0 12px 2px rgba(192, 193, 255, 0.3); }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .upload-zone-active { border-color: rgba(192, 193, 255, 0.5) !important; background-color: rgba(192, 193, 255, 0.05) !important; }
+  .upload-zone-success { border-color: rgba(16, 185, 129, 0.5) !important; background-color: rgba(16, 185, 129, 0.05) !important; }
+  @keyframes shimmer { 100% { transform: translateX(200%); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .animate-spin-slow { animation: spin 1.5s linear infinite; }
+  .step-active { opacity: 1 !important; }
+  .step-done { opacity: 0.45 !important; }
+  .step-pending { opacity: 0.25 !important; }
+  .progress-bar { transition: width 0.6s ease; }
+  .score-ring-path { transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .section-content { overflow: hidden; transition: max-height 0.35s ease; max-height: 2000px; }
+  .section-content.collapsed { max-height: 0; }
+  .chevron-icon { transition: transform 0.25s; }
+  .chevron-icon.rotated { transform: rotate(-90deg); }
+  .fade-in { animation: fadeSlideUp 0.5s ease forwards; }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .tooltip { position: relative; }
+  .tooltip:hover::after { content: attr(data-tip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: #343439; color: #e3e2e8; font-size: 11px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 100; }
+</style>
 </head>
-<body>
 
-<div class="container">
+<body class="bg-background text-on-surface antialiased min-h-screen selection:bg-primary/20">
 
-  <!-- ─── Header ─────────────────────────────────────────── -->
-  <header>
-    <div class="logo-badge">
-      <div class="logo-dot">⚡</div>
-      <span class="logo-text">Powered by Gemini AI</span>
-    </div>
-    <h1>Screening.IO</h1>
-    <p class="subtitle">Drop your resume, job description, GitHub, and company URL. Get an AI analysis of your career fit in seconds.</p>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- SCREEN 1: UPLOAD                                         -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="screen-upload" class="screen active">
+  <!-- TopNav -->
+  <header class="w-full top-0 sticky z-50 bg-[#121317] border-b border-outline-variant/10">
+    <nav class="flex items-center justify-between px-8 h-16 max-w-screen-xl mx-auto">
+      <div class="flex items-center gap-8">
+        <span class="text-xl font-semibold tracking-tight text-on-surface">
+          Screening<span class="text-primary">.</span>IO
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline px-3 py-1 rounded-full bg-surface-container-highest/40 border border-outline-variant/20 text-[10px] uppercase tracking-widest font-semibold text-tertiary-fixed-dim flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim animate-pulse inline-block"></span> Powered by Gemini AI
+        </span>
+      </div>
+    </nav>
   </header>
 
-  <!-- ─── Pipeline indicator ─────────────────────────────── -->
-  <div class="pipeline">
-    <div class="pipe-step"><span class="dot"></span>Company Scrape</div>
-    <div class="pipe-step"><span class="dot"></span>GitHub Analysis</div>
-    <div class="pipe-step"><span class="dot"></span>Resume Parse</div>
-    <div class="pipe-step"><span class="dot"></span>JD Parse</div>
-    <div class="pipe-step"><span class="dot"></span>Gemini AI</div>
-  </div>
+  <main class="max-w-[960px] mx-auto px-6 py-14 md:py-20 flex flex-col items-center">
+    <!-- Header -->
+    <header class="text-center mb-14">
+      <h1 class="text-5xl md:text-6xl font-bold tracking-tight text-on-background mb-4 leading-tight">
+        AI-powered<br/><span class="indigo-gradient-text">resume intelligence</span>
+      </h1>
+      <p class="text-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+        Upload your resume and job description to get a detailed AI analysis, identifying skill gaps and matching your profile with precision.
+      </p>
+    </header>
 
-  <!-- ─── Error box ───────────────────────────────────────── -->
-  <div class="error-box" id="errorBox"></div>
-
-  <!-- ─── Form ────────────────────────────────────────────── -->
-  <div id="formSection">
-    <div class="card">
-      <div class="card-title">Upload Documents</div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Resume PDF</label>
-          <div class="upload-zone" id="resumeZone">
-            <input type="file" id="resumeFile" accept=".pdf" />
-            <div class="upload-icon">📄</div>
-            <div class="upload-label"><strong>Click to upload</strong> your resume</div>
-            <div class="file-name" id="resumeFileName"></div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Job Description PDF</label>
-          <div class="upload-zone" id="jdZone">
-            <input type="file" id="jdFile" accept=".pdf" />
-            <div class="upload-icon">📋</div>
-            <div class="upload-label"><strong>Click to upload</strong> job description</div>
-            <div class="file-name" id="jdFileName"></div>
-          </div>
-        </div>
-      </div>
+    <!-- Error Box -->
+    <div id="errorBox" class="w-full hidden mb-6 p-4 rounded-xl bg-error/10 border border-error/20 text-error text-sm flex items-start gap-3">
+      <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0">error</span>
+      <span id="errorText"></span>
     </div>
 
-    <div class="card">
-      <div class="card-title">Profile URLs</div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>GitHub Profile URL</label>
-          <input type="url" id="githubUrl" placeholder="https://github.com/username" />
+    <!-- Upload Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full mb-8">
+      <!-- Resume Upload -->
+      <div class="glass-panel rounded-2xl p-8 flex flex-col items-center group cursor-pointer border border-outline-variant/10 hover:border-primary/30 transition-all duration-300" id="resumeZone">
+        <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-5 text-primary group-hover:scale-110 transition-transform">
+          <span class="material-symbols-outlined text-2xl">description</span>
         </div>
-        <div class="form-group">
-          <label>Company Website URL</label>
-          <input type="url" id="companyUrl" placeholder="https://company.com" />
+        <div class="w-full h-36 border-2 border-dashed border-outline-variant/30 rounded-xl flex flex-col items-center justify-center bg-surface-container-lowest/40 p-6 text-center hover:bg-surface-container-lowest transition-colors" id="resumeDropZone">
+          <input type="file" id="resumeFile" accept=".pdf" class="hidden"/>
+          <p class="text-on-surface font-medium mb-1" id="resumeLabel">Drop your resume here</p>
+          <p class="text-on-surface-variant text-sm mb-3" id="resumeSublabel">or click to browse</p>
+          <span class="px-2 py-1 bg-surface-container-highest rounded text-[10px] font-bold text-outline uppercase tracking-wider">PDF Only</span>
+        </div>
+      </div>
+
+      <!-- JD Upload -->
+      <div class="glass-panel rounded-2xl p-8 flex flex-col items-center group cursor-pointer border border-outline-variant/10 hover:border-primary/30 transition-all duration-300" id="jdZone">
+        <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-5 text-primary group-hover:scale-110 transition-transform">
+          <span class="material-symbols-outlined text-2xl">work</span>
+        </div>
+        <div class="w-full h-36 border-2 border-dashed border-outline-variant/30 rounded-xl flex flex-col items-center justify-center bg-surface-container-lowest/40 p-6 text-center hover:bg-surface-container-lowest transition-colors" id="jdDropZone">
+          <input type="file" id="jdFile" accept=".pdf" class="hidden"/>
+          <p class="text-on-surface font-medium mb-1" id="jdLabel">Drop job description here</p>
+          <p class="text-on-surface-variant text-sm mb-3" id="jdSublabel">or click to browse</p>
+          <span class="px-2 py-1 bg-surface-container-highest rounded text-[10px] font-bold text-outline uppercase tracking-wider">PDF Only</span>
         </div>
       </div>
     </div>
 
-    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
-      ⚡ &nbsp; Analyze My Fit
-    </button>
-  </div>
-
-  <!-- ─── Loading ─────────────────────────────────────────── -->
-  <div class="loading" id="loadingSection">
-    <div class="spinner"></div>
-    <p style="font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 24px;">Analyzing your profile…</p>
-    <div class="loading-steps">
-      <div class="loading-step" id="ls1"><span class="step-icon">🌐</span> Scraping company website</div>
-      <div class="loading-step" id="ls2"><span class="step-icon">🐙</span> Analyzing GitHub activity</div>
-      <div class="loading-step" id="ls3"><span class="step-icon">📄</span> Parsing your resume</div>
-      <div class="loading-step" id="ls4"><span class="step-icon">📋</span> Parsing job description</div>
-      <div class="loading-step" id="ls5"><span class="step-icon">🤖</span> Running Gemini AI analysis</div>
-    </div>
-  </div>
-
-  <!-- ─── Results ─────────────────────────────────────────── -->
-  <div id="results">
-
-    <!-- Score ring -->
-    <div class="results-header">
-      <div class="fit-score-ring">
-        <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="70" cy="70" r="60" stroke="#1e2a36" stroke-width="8"/>
-          <circle cx="70" cy="70" r="60" stroke="url(#sg)" stroke-width="8"
-                  stroke-linecap="round"
-                  stroke-dasharray="377"
-                  stroke-dashoffset="377"
-                  transform="rotate(-90 70 70)"
-                  id="scorePath"/>
-          <defs>
-            <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#00e5ff"/>
-              <stop offset="100%" stop-color="#7b61ff"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <div class="score-num" id="scoreNum">0</div>
+    <!-- URL Inputs -->
+    <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      <div class="space-y-2">
+        <label class="text-[11px] font-semibold text-outline uppercase tracking-widest ml-1" for="githubUrl">GitHub Profile URL</label>
+        <div class="relative group">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors text-[20px]">link</span>
+          <input id="githubUrl" class="w-full bg-surface-container-low border border-outline-variant/10 rounded-xl py-4 pl-12 pr-4 text-on-surface focus:ring-2 focus:ring-primary/25 focus:border-primary/40 placeholder:text-outline/40 transition-all outline-none" placeholder="https://github.com/username" type="url"/>
+        </div>
       </div>
-      <div style="font-family: var(--font-head); font-size: 22px; font-weight: 700;">Overall Fit Score</div>
-      <div class="fit-summary" id="fitSummary"></div>
-    </div>
-
-    <div class="divider"></div>
-
-    <!-- Projects -->
-    <div class="card result-section" id="sec-projects">
-      <div class="result-section-header" onclick="toggleSection('projects')">
-        <div class="section-icon icon-projects">🏗️</div>
-        <h2>Project Feedback</h2>
-        <span class="chevron">▼</span>
+      <div class="space-y-2">
+        <label class="text-[11px] font-semibold text-outline uppercase tracking-widest ml-1" for="companyUrl">Company Website URL</label>
+        <div class="relative group">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors text-[20px]">language</span>
+          <input id="companyUrl" class="w-full bg-surface-container-low border border-outline-variant/10 rounded-xl py-4 pl-12 pr-4 text-on-surface focus:ring-2 focus:ring-primary/25 focus:border-primary/40 placeholder:text-outline/40 transition-all outline-none" placeholder="https://company.com" type="url"/>
+        </div>
       </div>
-      <div class="section-content" id="projectsContent"></div>
     </div>
 
-    <!-- Skills -->
-    <div class="card result-section" id="sec-skills">
-      <div class="result-section-header" onclick="toggleSection('skills')">
-        <div class="section-icon icon-skills">🧠</div>
-        <h2>Skill Gap Analysis</h2>
-        <span class="chevron">▼</span>
+    <!-- CTA -->
+    <div class="w-full mb-16">
+      <button id="analyzeBtn" onclick="runAnalysis()" class="w-full indigo-gradient text-on-primary py-5 rounded-xl text-lg font-bold flex items-center justify-center gap-3 shadow-[0_0_24px_-5px_rgba(192,193,255,0.3)] hover:shadow-[0_0_36px_-5px_rgba(192,193,255,0.5)] hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.99]">
+        Analyze My Resume <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="w-full overflow-x-auto pb-4">
+      <div class="flex items-start justify-between min-w-[700px] relative">
+        <div class="absolute top-4 left-4 right-4 h-[2px] pipeline-line -z-10 opacity-50"></div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-bold ring-4 ring-background">1</div>
+          <span class="text-[11px] font-medium text-on-surface-variant whitespace-nowrap">Parsing Resume</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold ring-4 ring-background">2</div>
+          <span class="text-[11px] font-medium text-on-surface-variant/50 whitespace-nowrap">Extracting Skills</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold ring-4 ring-background">3</div>
+          <span class="text-[11px] font-medium text-on-surface-variant/50 whitespace-nowrap">Matching with JD</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold ring-4 ring-background">4</div>
+          <span class="text-[11px] font-medium text-on-surface-variant/50 whitespace-nowrap">Identifying Gaps</span>
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-xs font-bold ring-4 ring-background">5</div>
+          <span class="text-[11px] font-medium text-on-surface-variant/50 whitespace-nowrap">Generating Report</span>
+        </div>
       </div>
-      <div class="section-content" id="skillsContent"></div>
     </div>
+  </main>
 
-    <!-- Certs -->
-    <div class="card result-section" id="sec-certs">
-      <div class="result-section-header" onclick="toggleSection('certs')">
-        <div class="section-icon icon-certs">🎓</div>
-        <h2>Certification Suggestions</h2>
-        <span class="chevron">▼</span>
-      </div>
-      <div class="section-content" id="certsContent"></div>
-    </div>
-
-    <!-- Resume tips -->
-    <div class="card result-section" id="sec-resume">
-      <div class="result-section-header" onclick="toggleSection('resume')">
-        <div class="section-icon icon-resume">✍️</div>
-        <h2>Resume Improvement Tips</h2>
-        <span class="chevron">▼</span>
-      </div>
-      <div class="section-content" id="resumeContent"></div>
-    </div>
-
-    <button class="btn-analyze" style="margin-top: 8px;" onclick="resetForm()">
-      ↩ &nbsp; Analyze Another Profile
-    </button>
-  </div>
-
-  <footer>
-    <div>Screening.IO · AI-powered career fit analysis</div>
-    <div style="margin-top: 6px; font-size: 11px;">Change the API_BASE in script if backend runs on different port</div>
-  </footer>
-
+  <!-- Glow -->
+  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-primary/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
 </div>
 
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- SCREEN 2: LOADING                                        -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="screen-loading" class="screen">
+  <main class="min-h-screen flex flex-col items-center justify-between py-12 px-6">
+    <!-- Brand -->
+    <header class="flex flex-col items-center">
+      <span class="text-xl font-extrabold tracking-tighter text-on-surface">Screening<span class="text-primary">.</span>IO</span>
+    </header>
+
+    <!-- Center Content -->
+    <section class="max-w-2xl w-full flex flex-col items-center space-y-10">
+      <!-- AI Pulse -->
+      <div class="flex flex-col items-center space-y-3">
+        <div class="relative flex items-center justify-center">
+          <div class="w-2 h-2 rounded-full bg-primary pulse-glow"></div>
+          <div class="absolute w-6 h-6 rounded-full bg-primary/20 animate-ping"></div>
+        </div>
+        <span class="text-[10px] font-medium tracking-[0.2em] uppercase text-primary">AI Processing</span>
+      </div>
+
+      <!-- Headline -->
+      <div class="text-center space-y-3">
+        <h1 class="text-5xl md:text-[3.5rem] font-semibold tracking-tight text-on-surface leading-tight">Analyzing Your Profile</h1>
+        <p class="text-on-surface-variant text-lg max-w-lg mx-auto leading-relaxed">Our AI is carefully evaluating your resume against the job requirements</p>
+      </div>
+
+      <!-- Progress -->
+      <div class="w-full space-y-3">
+        <div class="flex justify-between items-end">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Scanning Progress</span>
+          <span class="text-2xl font-semibold tabular-nums text-primary" id="loadingPercent">0%</span>
+        </div>
+        <div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+          <div class="h-full rounded-full bg-gradient-to-r from-primary to-primary-container relative progress-bar" id="progressBar" style="width: 0%">
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-[shimmer_2s_ease-in-out_infinite]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="w-full max-w-md space-y-6" id="loadingSteps">
+        <!-- Steps injected dynamically -->
+      </div>
+    </section>
+
+    <!-- Footer Tip -->
+    <footer class="mt-8 flex items-center gap-3 py-3 px-6 bg-surface-container-lowest rounded-full border border-outline-variant/10">
+      <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0"></div>
+      <p class="text-[11px] font-medium tracking-wide text-on-surface-variant">
+        <span class="text-primary font-bold">AI INSIGHT</span> · Analysis typically takes 15–45 seconds
+      </p>
+    </footer>
+  </main>
+
+  <!-- Glow bg -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary/5 blur-[120px] rounded-full"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary-container/5 blur-[120px] rounded-full"></div>
+  </div>
+  <style>@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }</style>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- SCREEN 3: RESULTS                                        -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div id="screen-results" class="screen">
+  <!-- TopNav -->
+  <header class="bg-background flex justify-between items-center w-full px-8 py-4 sticky top-0 z-50 border-b border-outline-variant/10">
+    <div class="flex items-center gap-8">
+      <span class="text-xl font-semibold tracking-tight text-on-surface">Screening<span class="text-primary">.</span>IO</span>
+      <nav class="hidden md:flex items-center space-x-1 text-sm">
+        <span class="text-primary border-b-2 border-primary pb-0.5 font-medium px-2">Overview</span>
+      </nav>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden lg:flex flex-col items-end mr-2">
+        <span class="text-[10px] font-medium uppercase tracking-wider text-outline">Analysis Complete</span>
+        <span class="text-sm font-semibold text-on-surface" id="resultSessionLabel">—</span>
+      </div>
+      <button onclick="resetForm()" class="px-4 py-2 text-sm font-semibold border border-outline-variant/30 rounded-lg text-on-surface hover:bg-surface-container-highest transition-all duration-200">
+        Start Over
+      </button>
+    </div>
+  </header>
+
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col h-screen w-56 fixed left-0 top-0 pt-20 bg-surface-container-low py-6 shadow-2xl shadow-black/20 z-40">
+      <nav class="flex-1 space-y-1 mt-4">
+        <a href="#result-score" class="flex items-center gap-3 px-5 py-2.5 bg-gradient-to-r from-primary/10 to-transparent text-primary border-r-2 border-primary transition-all">
+          <span class="material-symbols-outlined text-[18px]">analytics</span>
+          <span class="text-sm font-semibold">Fit Score</span>
+        </a>
+        <a href="#result-skills" class="flex items-center gap-3 px-5 py-2.5 text-on-surface-variant/70 hover:bg-surface-container-highest/50 hover:text-on-surface transition-all">
+          <span class="material-symbols-outlined text-[18px]">psychology</span>
+          <span class="text-sm">Skill Gaps</span>
+        </a>
+        <a href="#result-projects" class="flex items-center gap-3 px-5 py-2.5 text-on-surface-variant/70 hover:bg-surface-container-highest/50 hover:text-on-surface transition-all">
+          <span class="material-symbols-outlined text-[18px]">code</span>
+          <span class="text-sm">Projects</span>
+        </a>
+        <a href="#result-certs" class="flex items-center gap-3 px-5 py-2.5 text-on-surface-variant/70 hover:bg-surface-container-highest/50 hover:text-on-surface transition-all">
+          <span class="material-symbols-outlined text-[18px]">school</span>
+          <span class="text-sm">Certifications</span>
+        </a>
+        <a href="#result-tips" class="flex items-center gap-3 px-5 py-2.5 text-on-surface-variant/70 hover:bg-surface-container-highest/50 hover:text-on-surface transition-all">
+          <span class="material-symbols-outlined text-[18px]">edit_note</span>
+          <span class="text-sm">Resume Tips</span>
+        </a>
+      </nav>
+      <div class="px-5 mt-auto">
+        <button onclick="resetForm()" class="w-full py-2.5 bg-gradient-to-br from-primary to-primary-container text-on-primary-container font-semibold rounded-lg text-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+          New Scan
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-56 px-6 lg:px-10 py-10 max-w-5xl mx-auto w-full fade-in">
+
+      <!-- Score Hero -->
+      <section id="result-score" class="flex flex-col items-center justify-center mb-14 text-center">
+        <div class="relative w-44 h-44 mb-6">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 192 192">
+            <circle cx="96" cy="96" fill="transparent" r="84" stroke="#292a2e" stroke-width="8"></circle>
+            <circle id="scoreRingPath" cx="96" cy="96" fill="transparent" r="84" stroke="url(#indigo-grad)" stroke-dasharray="528" stroke-dashoffset="528" stroke-linecap="round" stroke-width="10" class="score-ring-path"></circle>
+            <defs>
+              <linearGradient id="indigo-grad" x1="0%" x2="100%" y1="0%" y2="0%">
+                <stop offset="0%" style="stop-color:#c0c1ff"></stop>
+                <stop offset="100%" style="stop-color:#6366F1"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-5xl font-bold tracking-tight text-on-surface" id="scoreNum">0</span>
+            <span class="text-[10px] font-medium uppercase tracking-widest text-outline">Match Score</span>
+          </div>
+        </div>
+        <h1 class="text-[1.75rem] font-medium text-on-surface mb-2">Overall Fit Score</h1>
+        <p class="text-on-surface-variant max-w-lg" id="fitSummary">—</p>
+      </section>
+
+      <!-- Stats Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12" id="statsRow">
+        <div class="glass-card p-5 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-medium uppercase tracking-wider text-outline mb-1">Matched Skills</p>
+            <h3 class="text-2xl font-bold text-on-surface" id="stat-matched">—</h3>
+          </div>
+          <div class="bg-emerald-500/10 p-2 rounded-lg"><span class="material-symbols-outlined text-emerald-400">trending_up</span></div>
+        </div>
+        <div class="glass-card p-5 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-medium uppercase tracking-wider text-outline mb-1">Missing Skills</p>
+            <h3 class="text-2xl font-bold text-on-surface" id="stat-missing">—</h3>
+          </div>
+          <div class="bg-amber-500/10 p-2 rounded-lg"><span class="material-symbols-outlined text-amber-400">warning</span></div>
+        </div>
+        <div class="glass-card p-5 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-medium uppercase tracking-wider text-outline mb-1">GitHub Activity</p>
+            <h3 class="text-2xl font-bold text-on-surface" id="stat-github">—</h3>
+          </div>
+          <div class="bg-primary/10 p-2 rounded-lg"><span class="material-symbols-outlined text-primary">code</span></div>
+        </div>
+      </div>
+
+      <!-- Skill Gap Analysis -->
+      <section id="result-skills" class="mb-10">
+        <div class="flex items-center gap-3 mb-5 cursor-pointer" onclick="toggleSection('skills')">
+          <span class="text-lg">🧠</span>
+          <h2 class="text-xl font-semibold text-on-surface flex-1">Skill Gap Analysis</h2>
+          <span class="material-symbols-outlined text-outline-variant text-[18px] chevron-icon" id="chevron-skills">expand_more</span>
+        </div>
+        <div class="section-content" id="content-skills">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-surface-container-low p-6 rounded-xl border-l-4 border-emerald-500/40">
+              <h4 class="text-sm font-semibold text-on-surface mb-4">Matched Skills</h4>
+              <div class="flex flex-wrap gap-2" id="matchedSkillsList">
+                <span class="text-on-surface-variant text-xs italic">Loading…</span>
+              </div>
+            </div>
+            <div class="bg-surface-container-low p-6 rounded-xl border-l-4 border-error/40">
+              <h4 class="text-sm font-semibold text-on-surface mb-4">Missing Skills</h4>
+              <div class="space-y-4" id="missingSkillsList">
+                <span class="text-on-surface-variant text-xs italic">Loading…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Project Feedback -->
+      <section id="result-projects" class="mb-10">
+        <div class="flex items-center gap-3 mb-5 cursor-pointer" onclick="toggleSection('projects')">
+          <span class="text-lg">🏗️</span>
+          <h2 class="text-xl font-semibold text-on-surface flex-1">Project Feedback</h2>
+          <span class="material-symbols-outlined text-outline-variant text-[18px] chevron-icon" id="chevron-projects">expand_more</span>
+        </div>
+        <div class="section-content" id="content-projects">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="projectsGrid">
+            <span class="text-on-surface-variant text-xs italic col-span-3">Loading…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certifications -->
+      <section id="result-certs" class="mb-10">
+        <div class="flex items-center gap-3 mb-5 cursor-pointer" onclick="toggleSection('certs')">
+          <span class="text-lg">🎓</span>
+          <h2 class="text-xl font-semibold text-on-surface flex-1">Recommended Certifications</h2>
+          <span class="material-symbols-outlined text-outline-variant text-[18px] chevron-icon" id="chevron-certs">expand_more</span>
+        </div>
+        <div class="section-content" id="content-certs">
+          <div class="space-y-3" id="certsList">
+            <span class="text-on-surface-variant text-xs italic">Loading…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resume Tips -->
+      <section id="result-tips" class="mb-14">
+        <div class="flex items-center gap-3 mb-5 cursor-pointer" onclick="toggleSection('tips')">
+          <span class="text-lg">📄</span>
+          <h2 class="text-xl font-semibold text-on-surface flex-1">Resume Improvement Tips</h2>
+          <span class="material-symbols-outlined text-outline-variant text-[18px] chevron-icon" id="chevron-tips">expand_more</span>
+        </div>
+        <div class="section-content" id="content-tips">
+          <div class="grid grid-cols-1 gap-4" id="tipsList">
+            <span class="text-on-surface-variant text-xs italic">Loading…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer CTA -->
+      <div class="mb-12">
+        <button onclick="resetForm()" class="w-full py-5 bg-gradient-to-r from-primary to-primary-container text-on-primary-container font-bold rounded-xl text-lg hover:shadow-[0_0_24px_rgba(99,102,241,0.3)] transition-all hover:-translate-y-0.5 active:scale-[0.99]">
+          Analyze Another Profile
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="lg:ml-56 bg-surface-container-lowest w-full py-6 border-t border-outline-variant/10 flex items-center justify-center">
+    <p class="text-[11px] text-outline font-medium">© 2025 Screening.IO · AI-powered resume intelligence</p>
+  </footer>
+
+  <!-- Glow -->
+  <div class="fixed top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-secondary/5 blur-[100px] rounded-full pointer-events-none z-0"></div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- JAVASCRIPT                                               -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
 <script>
-  // ── Config ────────────────────────────────────────────────
   const API_BASE = "http://localhost:8000";
 
-  // ── File upload handlers ──────────────────────────────────
-  function setupUpload(inputId, zoneId, nameId) {
-    const input = document.getElementById(inputId);
-    const zone  = document.getElementById(zoneId);
-    const name  = document.getElementById(nameId);
-    input.addEventListener('change', () => {
-      if (input.files[0]) {
-        name.textContent = "✓ " + input.files[0].name;
-        zone.classList.add('has-file');
+  // ── Screen control ────────────────────────────────────────
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ── File Upload Setup ─────────────────────────────────────
+  function setupUpload(inputId, zoneId, dropZoneId, labelId, subLabelId) {
+    const input    = document.getElementById(inputId);
+    const zone     = document.getElementById(zoneId);
+    const dropZone = document.getElementById(dropZoneId);
+    const label    = document.getElementById(labelId);
+    const subLabel = document.getElementById(subLabelId);
+
+    function markFile(file) {
+      if (file) {
+        label.textContent = '✓ ' + file.name;
+        label.classList.add('text-emerald-400');
+        subLabel.textContent = (file.size / 1024).toFixed(1) + ' KB';
+        dropZone.classList.add('upload-zone-success');
+        dropZone.classList.remove('upload-zone-active');
+      }
+    }
+
+    zone.addEventListener('click', () => input.click());
+    dropZone.addEventListener('click', (e) => { e.stopPropagation(); input.click(); });
+    input.addEventListener('change', () => { if (input.files[0]) markFile(input.files[0]); });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('upload-zone-active');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('upload-zone-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf') {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        markFile(file);
+      } else {
+        showError('Please drop a PDF file.');
       }
     });
   }
-  setupUpload('resumeFile', 'resumeZone', 'resumeFileName');
-  setupUpload('jdFile', 'jdZone', 'jdFileName');
 
-  // ── Section toggle ────────────────────────────────────────
-  function toggleSection(key) {
-    const sec = document.getElementById('sec-' + key);
-    sec.classList.toggle('section-collapsed');
+  setupUpload('resumeFile', 'resumeZone', 'resumeDropZone', 'resumeLabel', 'resumeSublabel');
+  setupUpload('jdFile', 'jdZone', 'jdDropZone', 'jdLabel', 'jdSublabel');
+
+  // ── Error display ─────────────────────────────────────────
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    document.getElementById('errorText').textContent = msg;
+    box.classList.remove('hidden');
+    box.classList.add('flex');
+  }
+  function hideError() {
+    const box = document.getElementById('errorBox');
+    box.classList.add('hidden');
+    box.classList.remove('flex');
   }
 
-  // ── Loading step animation ────────────────────────────────
+  // ── Loading screen helpers ────────────────────────────────
+  const STEPS = [
+    { label: 'Parsing Resume',    desc: 'Extracting text and structure from your PDF' },
+    { label: 'Extracting Skills', desc: 'Identifying technical and soft skills' },
+    { label: 'Matching with JD',  desc: 'Comparing your profile against job requirements' },
+    { label: 'Identifying Gaps',  desc: 'Finding skill gaps and missing qualifications' },
+    { label: 'Generating Report', desc: 'Creating your personalized AI analysis report' },
+  ];
+
+  function buildLoadingSteps() {
+    const container = document.getElementById('loadingSteps');
+    container.innerHTML = STEPS.map((s, i) => `
+      <div id="lstep-${i}" class="flex items-start gap-5 step-pending relative">
+        <div id="lstep-marker-${i}" class="mt-1 flex items-center justify-center w-5 h-5 shrink-0">
+          <div class="w-3 h-3 rounded-full border border-outline-variant opacity-40"></div>
+        </div>
+        <div class="flex flex-col">
+          <h3 class="text-sm font-semibold text-on-surface">${s.label}</h3>
+          <p class="text-xs text-on-surface-variant">${s.desc}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
   let stepTimer = null;
-  function animateSteps() {
-    const steps = ['ls1','ls2','ls3','ls4','ls5'];
-    let i = 0;
-    stepTimer = setInterval(() => {
-      steps.forEach(s => document.getElementById(s).classList.remove('active'));
-      if (i < steps.length) {
-        document.getElementById(steps[i]).classList.add('active');
-        i++;
+  let progressTimer = null;
+  let currentStep = -1;
+  let currentProgress = 0;
+
+  function startLoadingAnimation() {
+    buildLoadingSteps();
+    currentStep = -1;
+    currentProgress = 0;
+    updateProgress(0);
+    advanceStep();
+  }
+
+  function advanceStep() {
+    if (currentStep >= 0 && currentStep < STEPS.length) {
+      // Mark current step done
+      const el = document.getElementById(`lstep-${currentStep}`);
+      el.className = 'flex items-start gap-5 step-done relative';
+      const marker = document.getElementById(`lstep-marker-${currentStep}`);
+      marker.innerHTML = `<span class="material-symbols-outlined text-[18px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1">check_circle</span>`;
+    }
+    currentStep++;
+    if (currentStep < STEPS.length) {
+      const el = document.getElementById(`lstep-${currentStep}`);
+      el.className = 'flex items-start gap-5 step-active relative';
+      const marker = document.getElementById(`lstep-marker-${currentStep}`);
+      marker.innerHTML = `<span class="material-symbols-outlined text-[20px] text-primary animate-spin-slow" style="font-variation-settings:'wght' 300">sync</span>`;
+
+      const targetPct = Math.round(((currentStep + 1) / STEPS.length) * 90);
+      animateProgressTo(targetPct, 2200);
+      stepTimer = setTimeout(advanceStep, 2200);
+    }
+  }
+
+  function animateProgressTo(target, duration) {
+    const start = currentProgress;
+    const startTime = performance.now();
+    function tick(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      currentProgress = Math.round(start + (target - start) * eased);
+      updateProgress(currentProgress);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateProgress(pct) {
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('loadingPercent').textContent = pct + '%';
+  }
+
+  function stopLoadingAnimation() {
+    if (stepTimer) clearTimeout(stepTimer);
+    // Mark all done
+    for (let i = 0; i < STEPS.length; i++) {
+      const el = document.getElementById(`lstep-${i}`);
+      if (el) {
+        el.className = 'flex items-start gap-5 step-done relative';
+        const marker = document.getElementById(`lstep-marker-${i}`);
+        if (marker) marker.innerHTML = `<span class="material-symbols-outlined text-[18px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1">check_circle</span>`;
       }
-    }, 2200);
+    }
+    animateProgressTo(100, 600);
   }
 
-  // ── Score ring animation ──────────────────────────────────
+  // ── Section toggle ─────────────────────────────────────────
+  function toggleSection(key) {
+    const content = document.getElementById('content-' + key);
+    const chevron = document.getElementById('chevron-' + key);
+    content.classList.toggle('collapsed');
+    chevron.classList.toggle('rotated');
+  }
+
+  // ── Score ring animation ───────────────────────────────────
   function animateScore(score) {
-    const path = document.getElementById('scorePath');
+    const circumference = 528;
+    const path = document.getElementById('scoreRingPath');
     const numEl = document.getElementById('scoreNum');
-    const circumference = 377;
-    const offset = circumference - (score / 100) * circumference;
-
     let current = 0;
-    const step = () => {
-      current = Math.min(current + 2, score);
+    const target = score;
+    const startTime = performance.now();
+    const duration = 1500;
+
+    function tick(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 4);
+      current = Math.round(target * eased);
       numEl.textContent = current;
-      path.style.strokeDashoffset = circumference - (current / 100) * circumference;
-      if (current < score) requestAnimationFrame(step);
-    };
-    path.style.transition = 'stroke-dashoffset 0.05s';
-    requestAnimationFrame(step);
+      const offset = circumference - (current / 100) * circumference;
+      path.style.strokeDashoffset = offset;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
-  // ── Render helpers ────────────────────────────────────────
+  // ── Render results ─────────────────────────────────────────
+  function renderResults(data, inputs) {
+    const a = data.analysis;
+    const company = data.inputs_summary?.company || 'Company';
+    const github  = data.inputs_summary?.github_user || '';
+
+    // Session label
+    document.getElementById('resultSessionLabel').textContent = `${company} · #${data.session_id}`;
+
+    // Score
+    const score = a.overall_fit_score || 0;
+    setTimeout(() => animateScore(score), 300);
+
+    // Fit summary
+    let scoreTag = score >= 75 ? `<span class="text-emerald-400 font-semibold">Strong Match</span>` :
+                   score >= 55 ? `<span class="text-primary font-semibold">Good Potential</span>` :
+                                 `<span class="text-amber-400 font-semibold">Needs Work</span>`;
+    document.getElementById('fitSummary').innerHTML = `${scoreTag} — ${a.overall_fit_summary || ''}`;
+
+    // Stats
+    const skillGap = a.skill_gap_analysis || {};
+    const matched = (skillGap.matched_skills || []).length;
+    const missing = (skillGap.missing_skills || []).length;
+    document.getElementById('stat-matched').textContent = matched + ' skills';
+    document.getElementById('stat-missing').textContent = missing + ' gaps';
+    document.getElementById('stat-github').textContent = github ? '@' + github : '—';
+
+    // Skill gap
+    renderSkillGap(skillGap);
+
+    // Projects
+    renderProjects(a.project_feedback || {});
+
+    // Certs
+    renderCerts(a.certification_suggestions || []);
+
+    // Tips
+    renderTips(a.resume_improvement_tips || []);
+  }
+
+  function renderSkillGap(sg) {
+    const matchedEl  = document.getElementById('matchedSkillsList');
+    const missingEl  = document.getElementById('missingSkillsList');
+
+    const matched = sg.matched_skills || [];
+    matchedEl.innerHTML = matched.length
+      ? matched.map(s => `<span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-medium rounded-full">${esc(s)}</span>`).join('')
+      : '<span class="text-on-surface-variant text-xs italic">None identified</span>';
+
+    const missing = sg.missing_skills || [];
+    missingEl.innerHTML = missing.length
+      ? missing.map(s => {
+          const badge = badgeForImportance(s.importance || s.level);
+          return `<div class="flex items-center justify-between gap-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-medium text-on-surface">${esc(s.skill || s.name || s)}</span>
+              ${s.how_to_acquire ? `<span class="text-[10px] text-outline">How to acquire: ${esc(s.how_to_acquire)}</span>` : ''}
+            </div>
+            ${badge}
+          </div>`;
+        }).join('')
+      : '<span class="text-on-surface-variant text-xs italic">No critical gaps</span>';
+  }
+
+  function badgeForImportance(level) {
+    const l = (level || '').toLowerCase();
+    if (l.includes('critical'))  return `<span class="px-2 py-0.5 bg-error/10 text-error text-[10px] font-bold rounded uppercase shrink-0">CRITICAL</span>`;
+    if (l.includes('important')) return `<span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 text-[10px] font-bold rounded uppercase shrink-0">IMPORTANT</span>`;
+    return `<span class="px-2 py-0.5 bg-surface-container-highest text-outline text-[10px] font-bold rounded uppercase shrink-0">NICE-TO-HAVE</span>`;
+  }
+
   function renderProjects(pf) {
-    const el = document.getElementById('projectsContent');
-    let html = '';
+    const grid = document.getElementById('projectsGrid');
+    let cards = [];
 
-    if (pf.strong_projects?.length) {
-      html += '<p style="font-size:12px;font-family:var(--font-mono);color:var(--green);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">✓ Strong & Relevant</p>';
-      html += '<div class="project-grid">';
-      pf.strong_projects.forEach(p => {
-        html += `<div class="project-card strong">
-          <div class="project-tag tag-strong">Strong</div>
-          <div class="project-name">${p.name}</div>
-          <div class="project-reason">${p.reason}</div>
-        </div>`;
-      });
-      html += '</div>';
-    }
+    (pf.strong_projects || []).forEach(p => {
+      cards.push(`<div class="glass-card p-5 rounded-xl border-t-2 border-emerald-500/30">
+        <div class="flex justify-between items-start mb-3">
+          <span class="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
+          <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded uppercase">STRONG</span>
+        </div>
+        <h4 class="text-sm font-semibold mb-2">${esc(p.name)}</h4>
+        <p class="text-xs text-on-surface-variant leading-relaxed">${esc(p.reason)}</p>
+        ${p.tech_stack ? `<div class="flex flex-wrap gap-1 mt-3">${p.tech_stack.map(t=>`<span class="px-2 py-0.5 text-[10px] rounded bg-primary/10 text-primary">${esc(t)}</span>`).join('')}</div>` : ''}
+      </div>`);
+    });
 
-    if (pf.weak_or_irrelevant_projects?.length) {
-      html += '<p style="font-size:12px;font-family:var(--font-mono);color:var(--accent3);letter-spacing:0.08em;text-transform:uppercase;margin:20px 0 12px;">⚠ Weak / Irrelevant</p>';
-      html += '<div class="project-grid">';
-      pf.weak_or_irrelevant_projects.forEach(p => {
-        html += `<div class="project-card weak">
-          <div class="project-tag tag-weak">Needs work</div>
-          <div class="project-name">${p.name}</div>
-          <div class="project-reason">${p.reason}</div>
-        </div>`;
-      });
-      html += '</div>';
-    }
+    (pf.weak_or_irrelevant_projects || []).forEach(p => {
+      cards.push(`<div class="glass-card p-5 rounded-xl border-t-2 border-amber-500/30">
+        <div class="flex justify-between items-start mb-3">
+          <span class="material-symbols-outlined text-amber-400 text-[20px]">error</span>
+          <span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 text-[10px] font-bold rounded uppercase">NEEDS WORK</span>
+        </div>
+        <h4 class="text-sm font-semibold mb-2">${esc(p.name)}</h4>
+        <p class="text-xs text-on-surface-variant leading-relaxed">${esc(p.reason)}</p>
+      </div>`);
+    });
 
-    if (pf.suggested_new_projects?.length) {
-      html += '<p style="font-size:12px;font-family:var(--font-mono);color:var(--accent2);letter-spacing:0.08em;text-transform:uppercase;margin:20px 0 12px;">💡 Suggested Projects to Build</p>';
-      html += '<div class="project-grid">';
-      pf.suggested_new_projects.forEach(p => {
-        const tech = (p.tech_to_use || []).map(t => `<span class="tech-tag">${t}</span>`).join('');
-        html += `<div class="project-card suggested">
-          <div class="project-tag tag-suggested">Suggested</div>
-          <div class="project-name">${p.title}</div>
-          <div class="project-reason">${p.description}</div>
-          ${tech ? `<div class="tech-tags">${tech}</div>` : ''}
-        </div>`;
-      });
-      html += '</div>';
-    }
+    (pf.suggested_new_projects || []).forEach(p => {
+      const projectName = p.name || p.title || p.project_idea || '';
+      const projectDesc = p.reason || p.description || '';
+      const projectTech = p.tech_stack || p.tech_to_use || [];
+      cards.push(`<div class="glass-card p-5 rounded-xl border-t-2 border-primary/30">
+        <div class="flex justify-between items-start mb-3">
+          <span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
+          <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded uppercase">SUGGESTED</span>
+        </div>
+        <h4 class="text-sm font-semibold mb-2">${esc(projectName)}</h4>
+        <p class="text-xs text-on-surface-variant leading-relaxed">${esc(projectDesc)}</p>
+        ${projectTech.length ? `<div class="flex flex-wrap gap-1 mt-3">${projectTech.map(t=>`<span class="px-2 py-0.5 text-[10px] rounded bg-primary/10 text-primary">${esc(t)}</span>`).join('')}</div>` : ''}
+      </div>`);
+    });
 
-    el.innerHTML = html;
-  }
-
-  function renderSkills(sk) {
-    const el = document.getElementById('skillsContent');
-    let html = '';
-
-    if (sk.matched_skills?.length) {
-      html += '<p style="font-size:12px;font-family:var(--font-mono);color:var(--green);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">✓ Skills You Already Have</p>';
-      html += '<div class="matched-skills">';
-      sk.matched_skills.forEach(s => { html += `<span class="matched-skill">${s}</span>`; });
-      html += '</div>';
-    }
-
-    if (sk.missing_critical_skills?.length) {
-      html += '<p style="font-size:12px;font-family:var(--font-mono);color:var(--accent3);letter-spacing:0.08em;text-transform:uppercase;margin:20px 0 12px;">⚠ Missing Skills</p>';
-      html += '<div class="skill-list">';
-      sk.missing_critical_skills.forEach(s => {
-        const impClass = s.importance === 'critical' ? 'imp-critical' : s.importance === 'important' ? 'imp-important' : 'imp-nice';
-        html += `<div class="skill-row">
-          <span class="skill-importance ${impClass}">${s.importance}</span>
-          <div>
-            <div class="skill-name">${s.skill}</div>
-            <div class="skill-how">${s.how_to_learn}</div>
-          </div>
-        </div>`;
-      });
-      html += '</div>';
-    }
-
-    el.innerHTML = html;
+    grid.innerHTML = cards.length ? cards.join('') : '<p class="text-on-surface-variant text-sm col-span-3">No project feedback available.</p>';
   }
 
   function renderCerts(certs) {
-    const el = document.getElementById('certsContent');
-    let html = '<div class="cert-list">';
-    certs.forEach(c => {
-      const priClass = c.priority === 'high' ? 'pri-high' : c.priority === 'medium' ? 'pri-medium' : 'pri-low';
-      html += `<div class="cert-card">
-        <div class="cert-priority ${priClass}"></div>
-        <div>
-          <div class="cert-name">${c.name}</div>
-          <div class="cert-provider">${c.provider}</div>
-          <div class="cert-reason">${c.reason}</div>
+    const el = document.getElementById('certsList');
+    if (!certs.length) {
+      el.innerHTML = '<p class="text-on-surface-variant text-sm">No certification suggestions.</p>';
+      return;
+    }
+    el.innerHTML = certs.map(c => {
+      const pri = (c.priority || '').toLowerCase();
+      const dot = pri === 'high' ? 'bg-error' : pri === 'medium' ? 'bg-amber-500' : 'bg-outline';
+      return `<div class="bg-surface-container-low p-5 rounded-xl flex items-center gap-5 group hover:bg-surface-container transition-colors">
+        <div class="w-2 h-2 rounded-full ${dot} shrink-0"></div>
+        <div class="flex-1">
+          <span class="font-semibold text-on-surface text-sm">${esc(c.name)}</span>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-xs text-outline">${esc(c.provider || '')}</span>
+          </div>
+          <span class="text-xs text-on-surface-variant italic mt-1 block">${esc(c.reason || '')}</span>
         </div>
+        <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-[18px]">arrow_forward_ios</span>
       </div>`;
-    });
-    html += '</div>';
-    el.innerHTML = html;
+    }).join('');
   }
 
   function renderTips(tips) {
-    const el = document.getElementById('resumeContent');
-    let html = '<div class="tips-list">';
-    tips.forEach((t, i) => {
-      html += `<div class="tip-item">
-        <span class="tip-num">0${i+1}</span>
-        <div class="tip-text">${t}</div>
-      </div>`;
-    });
-    html += '</div>';
-    el.innerHTML = html;
+    const el = document.getElementById('tipsList');
+    if (!tips.length) {
+      el.innerHTML = '<p class="text-on-surface-variant text-sm">No tips available.</p>';
+      return;
+    }
+    el.innerHTML = tips.map((t, i) => `
+      <div class="glass-card p-5 rounded-xl flex gap-5 items-start">
+        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold shrink-0 text-sm">${i + 1}</div>
+        <p class="text-on-surface-variant text-sm leading-relaxed">${esc(typeof t === 'string' ? t : t.tip || t.text || JSON.stringify(t))}</p>
+      </div>`).join('');
   }
 
-  // ── Main ──────────────────────────────────────────────────
+  function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Main analyze function ─────────────────────────────────
   async function runAnalysis() {
+    hideError();
+
     const resumeFile = document.getElementById('resumeFile').files[0];
     const jdFile     = document.getElementById('jdFile').files[0];
     const githubUrl  = document.getElementById('githubUrl').value.trim();
     const companyUrl = document.getElementById('companyUrl').value.trim();
 
-    const errBox = document.getElementById('errorBox');
-    errBox.classList.remove('visible');
+    if (!resumeFile) { showError('Please upload your resume PDF.'); return; }
+    if (!jdFile)     { showError('Please upload the job description PDF.'); return; }
+    if (!githubUrl)  { showError('Please enter your GitHub profile URL.'); return; }
+    if (!companyUrl) { showError('Please enter the company website URL.'); return; }
 
-    if (!resumeFile) return showError("Please upload your Resume PDF.");
-    if (!jdFile)     return showError("Please upload the Job Description PDF.");
-    if (!githubUrl)  return showError("Please enter your GitHub profile URL.");
-    if (!companyUrl) return showError("Please enter the company website URL.");
-
-    // Show loading
-    document.getElementById('formSection').style.display = 'none';
-    document.getElementById('loadingSection').classList.add('visible');
-    document.getElementById('results').classList.remove('visible');
-    animateSteps();
+    // Switch to loading screen
+    showScreen('screen-loading');
+    startLoadingAnimation();
 
     const formData = new FormData();
     formData.append('resume', resumeFile);
@@ -903,62 +863,45 @@
     formData.append('company_url', companyUrl);
 
     try {
-      const resp = await fetch(`${API_BASE}/analyze`, {
-        method: 'POST',
-        body: formData,
-      });
+      const resp = await fetch(`${API_BASE}/analyze`, { method: 'POST', body: formData });
+      const data = await resp.json();
 
-      clearInterval(stepTimer);
+      stopLoadingAnimation();
+      await new Promise(r => setTimeout(r, 700)); // brief pause to show 100%
 
       if (!resp.ok) {
-        const err = await resp.json();
-        throw new Error(err.detail || 'API error');
+        showScreen('screen-upload');
+        showError(data.detail || 'Analysis failed. Please try again.');
+        return;
       }
 
-      const data = await resp.json();
-      const a = data.analysis;
-      if (a?.error) {
-        throw new Error(a.error);
-      }
-
-      // Hide loading, show results
-      document.getElementById('loadingSection').classList.remove('visible');
-      document.getElementById('results').classList.add('visible');
-
-      // Populate
-      document.getElementById('fitSummary').textContent = a.overall_fit_summary || '';
-      animateScore(a.overall_fit_score || 0);
-      renderProjects(a.project_feedback || {});
-      renderSkills(a.skill_gap_analysis || {});
-      renderCerts(a.certification_suggestions || []);
-      renderTips(a.resume_improvement_tips || []);
+      renderResults(data);
+      showScreen('screen-results');
 
     } catch (err) {
-      clearInterval(stepTimer);
-      document.getElementById('loadingSection').classList.remove('visible');
-      document.getElementById('formSection').style.display = 'block';
-      showError("Error: " + err.message);
+      stopLoadingAnimation();
+      showScreen('screen-upload');
+      showError('Could not connect to the backend. Make sure it is running on port 8000.');
     }
   }
 
-  function showError(msg) {
-    const el = document.getElementById('errorBox');
-    el.textContent = "⚠ " + msg;
-    el.classList.add('visible');
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
+  // ── Reset ─────────────────────────────────────────────────
   function resetForm() {
-    document.getElementById('results').classList.remove('visible');
-    document.getElementById('formSection').style.display = 'block';
     document.getElementById('resumeFile').value = '';
     document.getElementById('jdFile').value = '';
-    document.getElementById('resumeFileName').textContent = '';
-    document.getElementById('jdFileName').textContent = '';
-    document.getElementById('resumeZone').classList.remove('has-file');
-    document.getElementById('jdZone').classList.remove('has-file');
     document.getElementById('githubUrl').value = '';
     document.getElementById('companyUrl').value = '';
+    document.getElementById('resumeLabel').textContent = 'Drop your resume here';
+    document.getElementById('resumeLabel').classList.remove('text-emerald-400');
+    document.getElementById('resumeSublabel').textContent = 'or click to browse';
+    document.getElementById('jdLabel').textContent = 'Drop job description here';
+    document.getElementById('jdLabel').classList.remove('text-emerald-400');
+    document.getElementById('jdSublabel').textContent = 'or click to browse';
+    ['resumeDropZone','jdDropZone'].forEach(id => {
+      document.getElementById(id).classList.remove('upload-zone-success','upload-zone-active');
+    });
+    hideError();
+    showScreen('screen-upload');
   }
 </script>
 </body>
